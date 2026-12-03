@@ -57,7 +57,8 @@ explore (qwen3.8-27b → gpt-oss-20b) · done · Map the auth module
 
 - **In progress**: running direct children of the main session.
 - **History**: finished direct children of the main session.
-- Each section shows its count and an empty-state line (`No subagents running`, `No subagents finished yet`).
+- History renders at most 30 rows. When there are more, a muted `N hidden` line follows them, where `N` is the number of rows left out (for example `12 hidden`). With 30 rows or fewer there is no `hidden` line. In progress is not capped.
+- Each section shows its total count, hidden History rows included, and an empty-state line (`No subagents running`, `No subagents finished yet`).
 - Rows are ordered by start time; descendants are nested and indented under their parent.
 - Row line 1: agent (models used, `a → b` when the session switched) · current tool (or `done`) · session title.
 - Row line 2: elapsed time · context % · tokens · cost, with `(incl. N sub)` when the totals include descendants.
