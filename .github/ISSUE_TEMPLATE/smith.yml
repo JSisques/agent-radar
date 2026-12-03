@@ -1,0 +1,32 @@
+name: smith
+description: An atomic, well-defined task for smith, the issue-to-pull-request agent
+title: "<imperative summary of the change>"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        smith works on this issue only after the owner applies the `smith` label.
+        Keep it atomic: one behavior, with acceptance criteria smith can verify.
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What the issue must achieve, in one or two sentences.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance-criteria
+    attributes:
+      label: Acceptance criteria
+      description: The checklist smith must meet. Each item must be verifiable.
+      value: |
+        - [ ] 
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: What smith must not change.
+    validations:
+      required: true
