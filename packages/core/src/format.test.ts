@@ -1,6 +1,7 @@
 ﻿import { test } from "node:test"
 import assert from "node:assert/strict"
-import { formatCost, formatDuration, formatModels, formatParallelism, formatTokens, sidebarLine } from "./format.ts"
+import { formatCost, formatDuration, formatModels, formatParallelism, formatTokens, outcomeIcon, outcomeTone, sidebarLine } from "./format.ts"
+import type { SessionOutcome } from "./model.ts"
 
 test("formatDuration uses seconds, then minutes, then hours", () => {
   assert.equal(formatDuration(900), "0s")
@@ -39,4 +40,28 @@ test("formatModels shows the models in order of use, or nothing when unknown", (
 test("parallelism formats with one decimal and a multiplication sign", () => {
   assert.equal(formatParallelism(2), "2.0×")
   assert.equal(formatParallelism(undefined), "")
+})
+
+test("outcomeIcon shows running rows as ● whatever their last outcome", () => {
+  assert.equal(outcomeIcon({ status: "running" }), "●")
+  assert.equal(outcomeIcon({ status: "running", outcome: "failed" }), "●")
+})
+
+test("outcomeIcon maps each finished outcome to its icon", () => {
+  assert.equal(outcomeIcon({ status: "idle", outcome: "succeeded" }), "✓")
+  assert.equal(outcomeIcon({ status: "idle", outcome: "failed" }), "✗")
+  assert.equal(outcomeIcon({ status: "idle", outcome: "interrupted" }), "○")
+})
+
+test("outcomeIcon shows a missing or unknown outcome as ○", () => {
+  assert.equal(outcomeIcon({ status: "idle" }), "○")
+  assert.equal(outcomeIcon({ status: "idle", outcome: "cancelled" as SessionOutcome }), "○")
+})
+
+test("outcomeTone colours succeeded as success, failed as error and everything else as default", () => {
+  assert.equal(outcomeTone({ status: "idle", outcome: "succeeded" }), "success")
+  assert.equal(outcomeTone({ status: "idle", outcome: "failed" }), "error")
+  assert.equal(outcomeTone({ status: "idle", outcome: "interrupted" }), "default")
+  assert.equal(outcomeTone({ status: "idle" }), "default")
+  assert.equal(outcomeTone({ status: "running", outcome: "failed" }), "default")
 })

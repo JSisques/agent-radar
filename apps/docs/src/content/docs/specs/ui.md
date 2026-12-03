@@ -28,20 +28,22 @@ Opened by clicking the sidebar title, by `/agent-radar`, or from the command pal
 ```text
 Agent Radar                                              esc
 
-3 agents · 1 running · 2 done
-wall 3m 47s · agent time 3m 47s (1.0×)
-362.5K tok · $0.44
+4 agents · 1 running · 3 done
+wall 3m 47s · agent time 3m 59s (1.1×)
+370.6K tok · $0.45
 
 In progress (1)
 
-worker (qwen3.8-27b) · task · Implement the login fix
+● worker (qwen3.8-27b) · task · Implement the login fix
 3m 5s · ctx 61% · 310.2K tok · $0.40 (incl. 1 sub)
-  explore (gpt-oss-20b) · done · Find callers of validateToken
+  ✓ explore (gpt-oss-20b) · done · Find callers of validateToken
   2m 0s · ctx 22% · 140.0K tok · $0.30
 
-History (1)
+History (2)
 
-explore (qwen3.8-27b → gpt-oss-20b) · done · Map the auth module
+✗ explore (gpt-oss-20b) · done · Read the session store
+12s · ctx 9% · 8.1K tok · $0.01
+✓ explore (qwen3.8-27b → gpt-oss-20b) · done · Map the auth module
 42s · ctx 18% · 52.3K tok · $0.04
 ```
 
@@ -58,8 +60,20 @@ explore (qwen3.8-27b → gpt-oss-20b) · done · Map the auth module
 - **In progress**: running direct children of the main session.
 - **History**: finished direct children of the main session.
 - Each section shows its count and an empty-state line (`No subagents running`, `No subagents finished yet`).
-- Rows are ordered by start time; descendants are nested and indented under their parent.
-- Row line 1: agent (models used, `a → b` when the session switched) · current tool (or `done`) · session title.
+- **In progress** rows are ordered by start time.
+- **History** rows put failed, interrupted and unknown outcomes first, then succeeded ones; within each group the most recent end time comes first, and rows that end at the same time keep their start order.
+- Descendants are nested and indented under their parent, ordered by start time.
+- Row line 1: state icon · agent (models used, `a → b` when the session switched) · current tool (or `done`) · session title.
+- State icon, on every row including nested ones:
+
+  | Icon | State | Colour |
+  | --- | --- | --- |
+  | `●` | running | default text |
+  | `✓` | finished, `succeeded` | `text.feedback.success` |
+  | `✗` | finished, `failed` | `text.feedback.error` |
+  | `○` | finished, `interrupted`, missing or unknown outcome | default text |
+
+  When the theme has no feedback colour, the icon uses the default text colour.
 - Row line 2: elapsed time · context % · tokens · cost, with `(incl. N sub)` when the totals include descendants.
 - Clicking a row, nested rows included, closes the dialog and opens that subagent's own session. Clicking a nested row opens the nested subagent, not its parent.
 - Empty dialog: `No subagents launched in this session yet.`

@@ -9,6 +9,7 @@ Every metric is defined per **row**, and a row is one subagent launch (one child
 | --- | --- | --- | --- |
 | Agent | own | `SessionInfo.agent` | `agent` |
 | Models | own | Distinct model ids of the session's assistant messages, in order of first use; the last one is the current model. Before the first reply, `SessionInfo.model`. Shown as `a → b`. | hidden |
+| Outcome | own | `SessionInfo.outcome`: how the session's latest run ended, `succeeded`, `failed` or `interrupted`. Carried as the optional `outcome` of `SessionSnapshot` and `AgentRow`; any other value is treated as unknown. Only shown once the session is idle. | undefined, shown as `○` |
 | Current tool | own | Name of the last tool part in `running` or `streaming` state in the latest assistant message. Empty while the model is generating text. | shown as `thinking` |
 | Elapsed time | own | Running: `now − time.created`. Idle: `time.idle − time.created` (fallback `time.updated`). Children are never added. | — |
 | Context % | own | `contextUsed / model.limit.context × 100`, where `contextUsed` is input + output + reasoning + cache read + cache write of the latest assistant call. | `—` |
