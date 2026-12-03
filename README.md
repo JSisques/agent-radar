@@ -168,6 +168,7 @@ Then add the absolute path of `packages/opencode-plugin` to `plugins` in the tar
 | See running subagents | Open a session; the **Agent Radar** panel appears in the sidebar |
 | Collapse or expand the panel | Click `▼` / `▶` next to the title |
 | Open the detail dialog | Click the **Agent Radar** title, run `/agent-radar`, or pick **Agent radar** in the command palette |
+| Open a subagent's session | Click its line in the sidebar, or its row in the detail dialog (nested rows included; the dialog closes first) |
 | Scroll the detail dialog | Mouse wheel |
 | Close the detail dialog | `esc`, or click `esc` in the dialog header |
 

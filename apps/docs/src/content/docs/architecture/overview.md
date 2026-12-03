@@ -22,9 +22,11 @@ The project follows a ports-and-adapters (hexagonal) layout. The domain rules kn
 │ packages/core  (private, bundled)        │
 │                                          │
 │  model.ts      SessionSnapshot, AgentRow │
-│  ports.ts      SessionSource             │
+│  ports.ts      SessionSource,            │
+│                SessionNavigator          │
 │  aggregate.ts  buildMonitor()            │  all aggregation rules live here
 │  format.ts     durations, tokens, cost   │
+│  navigation.ts openAgentSession()        │  row click → close dialog, open session
 └──────────────────────────────────────────┘
 ```
 
