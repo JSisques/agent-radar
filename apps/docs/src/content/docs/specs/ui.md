@@ -18,6 +18,7 @@ worker · task · 3m 5s
 - Title: `Agent Radar`, followed by the number of running subagents when there is at least one. Clicking the title opens the detail dialog.
 - One line per **running direct child** of the main session: `agent · tool · time`.
 - `thinking` replaces the tool while no tool is running.
+- Clicking a line opens that subagent's own session.
 - Empty state: `No subagents running`.
 
 ## Detail dialog
@@ -60,6 +61,7 @@ explore (qwen3.8-27b → gpt-oss-20b) · done · Map the auth module
 - Rows are ordered by start time; descendants are nested and indented under their parent.
 - Row line 1: agent (models used, `a → b` when the session switched) · current tool (or `done`) · session title.
 - Row line 2: elapsed time · context % · tokens · cost, with `(incl. N sub)` when the totals include descendants.
+- Clicking a row, nested rows included, closes the dialog and opens that subagent's own session. Clicking a nested row opens the nested subagent, not its parent.
 - Empty dialog: `No subagents launched in this session yet.`
 
 ## Command

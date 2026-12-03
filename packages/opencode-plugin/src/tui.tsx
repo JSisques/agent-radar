@@ -8,6 +8,7 @@ import {
   formatParallelism,
   formatPercent,
   formatTokens,
+  sessionRoute,
   sidebarLine,
   type AgentRow,
   type MonitorState,
@@ -48,19 +49,30 @@ export default Plugin.define({
     const muted = () => context.theme.text.muted
     const base = () => context.theme.text.base
 
+    const openSession = (row: AgentRow) => context.ui.router.navigate(sessionRoute(row))
+
+    // Close the dialog first so the opened session is not hidden behind it.
+    const openSessionFromDialog = (row: AgentRow) => {
+      context.ui.dialog.clear()
+      openSession(row)
+    }
+
     const DetailRow = (props: { row: AgentRow; depth: number }) => (
       <box flexDirection="column" paddingLeft={props.depth * 2}>
-        <text fg={base()}>
-          {props.row.agent}
-          {props.row.models.length > 0 ? ` (${formatModels(props.row.models)})` : ""} ·{" "}
-          {props.row.status === "running" ? (props.row.currentTool ?? "thinking") : "done"}
-          {props.row.title ? ` · ${props.row.title}` : ""}
-        </text>
-        <text fg={muted()}>
-          {formatDuration(props.row.elapsedMs)} · ctx {formatPercent(props.row.contextPercent)} · {formatTokens(totalTokens(props.row))} tok ·{" "}
-          {formatCost(props.row.costUsd, props.row.costPartial)}
-          {props.row.descendantCount > 0 ? ` (incl. ${props.row.descendantCount} sub)` : ""}
-        </text>
+        {/* Only the row's own lines are clickable, so clicking a nested row never also opens its parent. */}
+        <box flexDirection="column" onMouseUp={() => openSessionFromDialog(props.row)}>
+          <text fg={base()}>
+            {props.row.agent}
+            {props.row.models.length > 0 ? ` (${formatModels(props.row.models)})` : ""} ·{" "}
+            {props.row.status === "running" ? (props.row.currentTool ?? "thinking") : "done"}
+            {props.row.title ? ` · ${props.row.title}` : ""}
+          </text>
+          <text fg={muted()}>
+            {formatDuration(props.row.elapsedMs)} · ctx {formatPercent(props.row.contextPercent)} · {formatTokens(totalTokens(props.row))} tok ·{" "}
+            {formatCost(props.row.costUsd, props.row.costPartial)}
+            {props.row.descendantCount > 0 ? ` (incl. ${props.row.descendantCount} sub)` : ""}
+          </text>
+        </box>
         <For each={props.row.children}>{(child) => <DetailRow row={child} depth={props.depth + 1} />}</For>
       </box>
     )
@@ -154,7 +166,11 @@ export default Plugin.define({
             </box>
             <Show when={!sidebar.collapsed}>
               <Show when={state().live.length > 0} fallback={<text fg={muted()}>No subagents running</text>}>
-                <For each={state().live}>{(row) => <text fg={muted()}>{sidebarLine(row)}</text>}</For>
+                <For each={state().live}>{(row) => (
+                  <text fg={muted()} onMouseUp={() => openSession(row)}>
+                    {sidebarLine(row)}
+                  </text>
+                )}</For>
               </Show>
             </Show>
           </box>
