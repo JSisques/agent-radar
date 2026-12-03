@@ -1,7 +1,8 @@
 import { Plugin } from "@opencode/plugin/tui"
-import { createMemo, createSignal, For, Show, type Accessor } from "solid-js"
+import { createEffect, createMemo, createSignal, For, Show, type Accessor } from "solid-js"
 import {
   buildMonitor,
+  footerLine,
   formatCost,
   formatDuration,
   formatModels,
@@ -39,12 +40,13 @@ export default Plugin.define({
     const unsubscribe = source.subscribe(() => setVersion((value) => value + 1))
     const timer = setInterval(() => setNow(Date.now()), TICK_MS)
 
-    const monitorFor = (sessionID: string): Accessor<MonitorState> =>
-      createMemo(() => {
-        version()
-        const rootId = context.data.session.root(sessionID)
-        return buildMonitor(rootId, source.snapshot(rootId), now())
-      })
+    const computeMonitor = (sessionID: string): MonitorState => {
+      version()
+      const rootId = context.data.session.root(sessionID)
+      return buildMonitor(rootId, source.snapshot(rootId), now())
+    }
+
+    const monitorFor = (sessionID: string): Accessor<MonitorState> => createMemo(() => computeMonitor(sessionID))
 
     const muted = () => context.theme.text.muted
     const base = () => context.theme.text.base
@@ -178,10 +180,45 @@ export default Plugin.define({
       },
     })
 
+    // The home screen has no session of its own: its footer follows the last session shown in a slot.
+    const [lastSessionID, setLastSessionID] = createSignal<string | undefined>()
+    const trackSession = (sessionID: Accessor<string | undefined>) =>
+      createEffect(() => {
+        const id = sessionID()
+        if (id) setLastSessionID(id)
+      })
+
+    const FooterLine = (props: { sessionID: string | undefined }) => {
+      const line = createMemo(() => {
+        const sessionID = props.sessionID
+        return sessionID ? footerLine(computeMonitor(sessionID)) : undefined
+      })
+      return (
+        <Show when={line()}>
+          {(text) => <text fg={muted()}>{text()}</text>}
+        </Show>
+      )
+    }
+
+    const removeHomeFooter = context.ui.slot({
+      append: "home.footer",
+      render: () => <FooterLine sessionID={lastSessionID()} />,
+    })
+
+    const removePromptFooter = context.ui.slot({
+      append: "prompt.footer",
+      render: (input) => {
+        trackSession(() => input.sessionID)
+        return <FooterLine sessionID={input.sessionID ?? lastSessionID()} />
+      },
+    })
+
     return () => {
       clearInterval(timer)
       unsubscribe()
       removeSlot()
+      removeHomeFooter()
+      removePromptFooter()
     }
   },
 })
