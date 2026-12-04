@@ -1,6 +1,6 @@
 ---
 title: User interface
-description: Sidebar panel, detail dialog and command.
+description: Sidebar panel, footer line, detail dialog and command.
 ---
 
 ## Sidebar panel
@@ -20,6 +20,19 @@ worker · task · 3m 5s
 - `thinking` replaces the tool while no tool is running.
 - Clicking a line opens that subagent's own session.
 - Empty state: `No subagents running`.
+
+## Footer line
+
+Appended to the `home.footer` and `prompt.footer` slots, so subagent activity stays visible when the sidebar is closed or narrow.
+
+```text
+Subagents: 3 running
+```
+
+- N counts every **running** subagent of the current session: direct children and nested subagents at any depth. Finished subagents are not counted.
+- The line is hidden when N is 0.
+- Rendered in the theme's muted text colour.
+- The current session is the one the prompt belongs to. On the home screen, which has no session, it is the last session shown.
 
 ## Detail dialog
 
