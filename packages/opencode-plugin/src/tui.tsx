@@ -2,6 +2,7 @@ import { Plugin } from "@opencode/plugin/tui"
 import { createEffect, createMemo, createSignal, For, Show, type Accessor } from "solid-js"
 import {
   buildMonitor,
+  capHistory,
   footerLine,
   formatCost,
   formatDuration,
@@ -102,16 +103,23 @@ export default Plugin.define({
       </box>
     )
 
-    const Section = (props: { title: string; rows: readonly AgentRow[]; empty: string }) => (
-      <box flexDirection="column" gap={1}>
-        <text fg={base()}>
-          <b>{props.title}</b> ({props.rows.length})
-        </text>
-        <Show when={props.rows.length > 0} fallback={<text fg={muted()}>{props.empty}</text>}>
-          <For each={props.rows}>{(row) => <DetailRow row={row} depth={0} />}</For>
-        </Show>
-      </box>
-    )
+    // `capped` limits the rendered rows; the header still counts every row, hidden ones included.
+    const Section = (props: { title: string; rows: readonly AgentRow[]; empty: string; capped?: boolean }) => {
+      const shown = createMemo(() => (props.capped ? capHistory(props.rows) : { visible: props.rows, hidden: 0 }))
+      return (
+        <box flexDirection="column" gap={1}>
+          <text fg={base()}>
+            <b>{props.title}</b> ({props.rows.length})
+          </text>
+          <Show when={props.rows.length > 0} fallback={<text fg={muted()}>{props.empty}</text>}>
+            <For each={shown().visible}>{(row) => <DetailRow row={row} depth={0} />}</For>
+            <Show when={shown().hidden > 0}>
+              <text fg={muted()}>{shown().hidden} hidden</text>
+            </Show>
+          </Show>
+        </box>
+      )
+    }
 
     const openDetail = (sessionID: string) => {
       const state = monitorFor(sessionID)
@@ -130,7 +138,7 @@ export default Plugin.define({
             <scrollbox maxHeight={30} scrollbarOptions={{ visible: false }}>
               <box flexDirection="column" gap={1}>
                 <Section title="In progress" rows={state().live} empty="No subagents running" />
-                <Section title="History" rows={state().finished} empty="No subagents finished yet" />
+                <Section title="History" rows={state().finished} empty="No subagents finished yet" capped />
               </box>
             </scrollbox>
           </Show>

@@ -72,7 +72,8 @@ History (2)
 
 - **In progress**: running direct children of the main session.
 - **History**: finished direct children of the main session.
-- Each section shows its count and an empty-state line (`No subagents running`, `No subagents finished yet`).
+- History renders at most 30 rows. When there are more, a muted `N hidden` line follows them, where `N` is the number of rows left out (for example `12 hidden`). With 30 rows or fewer there is no `hidden` line. In progress is not capped.
+- Each section shows its total count, hidden History rows included, and an empty-state line (`No subagents running`, `No subagents finished yet`).
 - **In progress** rows are ordered by start time.
 - **History** rows put failed, interrupted and unknown outcomes first, then succeeded ones; within each group the most recent end time comes first, and rows that end at the same time keep their start order.
 - Descendants are nested and indented under their parent, ordered by start time.
