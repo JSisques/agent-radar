@@ -75,6 +75,7 @@ Existing usage plugins such as [`opencode-token-usage`](https://github.com/chenl
 
 - **Per-launch rows.** Each subagent launch is its own row. Two `explore` runs are two rows, so you can compare them.
 - **Live sidebar.** A compact, collapsible panel lists only the subagents that are running: `agent · tool · time`.
+- **Footer summary.** `Subagents: N running` in the home and prompt footers counts running subagents at any depth, so activity stays visible with the sidebar closed. Hidden when none is running.
 - **Full detail on demand.** Click the panel title or run `/agent-radar` to open a centered dialog with a session summary, the subagents **in progress** and the **history** of finished ones.
 - **Outcome of finished subagents.** Each row in the detail dialog shows whether the subagent is running (`●`), succeeded (`✓`), failed (`✗`) or was interrupted (`○`), and History lists failures first.
 - **Model per subagent.** The detail dialog shows the model each subagent used, and every model it switched to.
@@ -95,6 +96,14 @@ worker · task · 3m 5s
 ```
 
 `thinking` replaces the tool while the model is generating instead of running a tool. With no running subagents the panel shows `No subagents running`. Click `▼` to collapse the list to `▶ Agent Radar (3)`; the choice is remembered across restarts.
+
+**Footer** (home and prompt footers, running subagents at any depth):
+
+```text
+Subagents: 3 running
+```
+
+Shown in the muted text colour and hidden when no subagent is running. On the home screen it counts the last session you had open.
 
 **Detail dialog** (`/agent-radar` or click the title):
 
