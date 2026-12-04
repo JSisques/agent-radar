@@ -1,5 +1,5 @@
 import type { Plugin } from "@opencode/plugin/tui"
-import type { SessionSnapshot, SessionSource } from "@agent-radar/core"
+import type { SessionOutcome, SessionSnapshot, SessionSource } from "@agent-radar/core"
 
 type Data = Plugin.Context["data"]
 type MessageInfo = ReturnType<Data["session"]["message"]["list"]>[number]
@@ -35,6 +35,13 @@ function modelsUsed(messages: readonly MessageInfo[], sessionModel: { id: string
   return models
 }
 
+const OUTCOMES: readonly SessionOutcome[] = ["succeeded", "failed", "interrupted"]
+
+/** `session.outcome` when it is one of the values the core understands; anything else is unknown. */
+function knownOutcome(value: unknown): SessionOutcome | undefined {
+  return OUTCOMES.find((outcome) => outcome === value)
+}
+
 /** Adapts OpenCode's TUI data store to the core `SessionSource` port. */
 export class OpenCodeSessionSource implements SessionSource {
   private readonly requested = new Set<string>()
@@ -67,6 +74,7 @@ export class OpenCodeSessionSource implements SessionSource {
         status,
         startedAt: info.time.created,
         endedAt: status === "idle" ? (info.time.idle ?? info.time.updated) : undefined,
+        outcome: knownOutcome(info.outcome),
         currentTool: status === "running" ? currentTool(messages) : undefined,
         models: modelsUsed(messages, info.model),
         tokens: {
