@@ -9,7 +9,7 @@ opencode plugin add opencode-agent-radar@latest
 ![Agent Radar in the OpenCode TUI: sidebar with running subagents and the detail dialog with session summary, subagents in progress and history](https://raw.githubusercontent.com/JSisques/agent-radar/main/.github/assets/agent-radar-preview.png)
 
 - **Sidebar**: one line per running subagent: `agent · tool · time`.
-- **Detail**: click the **Agent Radar** title or run `/agent-radar` to see every subagent of the session, finished ones and nested subagents included.
+- **Detail**: click the **Agent Radar** title or run `/agent-radar` to see every subagent of the session, finished ones and nested subagents included, with whether each one succeeded (`✓`), failed (`✗`) or was interrupted (`○`).
 
 Full documentation, metric definitions and design decisions: <https://github.com/JSisques/agent-radar>
 

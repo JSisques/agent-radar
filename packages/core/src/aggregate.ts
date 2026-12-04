@@ -58,6 +58,7 @@ export function buildMonitor(rootId: string, sessions: readonly SessionSnapshot[
       title: session.title,
       status: session.status,
       startedAt: session.startedAt,
+      outcome: session.outcome,
       currentTool: session.currentTool,
       models: session.models ?? [],
       elapsedMs: Math.max(0, end - session.startedAt),
@@ -78,10 +79,20 @@ export function buildMonitor(rootId: string, sessions: readonly SessionSnapshot[
 
   return {
     live: history.filter((row) => row.status === "running"),
-    finished: history.filter((row) => row.status !== "running"),
+    finished: orderFinished(history.filter((row) => row.status !== "running")),
     history,
     summary: summarize(history, now),
   }
+}
+
+/**
+ * History order: rows that need attention (failed, interrupted or unknown) before succeeded ones,
+ * then the most recent end first. `Array.prototype.sort` is stable, so ties keep start order.
+ */
+function orderFinished(rows: readonly AgentRow[]): AgentRow[] {
+  const rank = (row: AgentRow) => (row.outcome === "succeeded" ? 1 : 0)
+  const endOf = (row: AgentRow) => row.startedAt + row.elapsedMs
+  return [...rows].sort((a, b) => rank(a) - rank(b) || endOf(b) - endOf(a))
 }
 
 function summarize(directChildren: readonly AgentRow[], now: number): MonitorSummary {

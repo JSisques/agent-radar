@@ -36,6 +36,24 @@ export function formatParallelism(value: number | undefined): string {
   return value === undefined ? "" : `${value.toFixed(1)}×`
 }
 
+type OutcomeView = Pick<AgentRow, "status" | "outcome">
+
+/** State icon of a row: `●` running, `✓` succeeded, `✗` failed, `○` interrupted or unknown. */
+export function outcomeIcon(row: OutcomeView): "●" | "✓" | "✗" | "○" {
+  if (row.status === "running") return "●"
+  if (row.outcome === "succeeded") return "✓"
+  if (row.outcome === "failed") return "✗"
+  return "○"
+}
+
+/** Theme colour of the state icon; `default` means the host's default text colour. */
+export function outcomeTone(row: OutcomeView): "success" | "error" | "default" {
+  if (row.status === "running") return "default"
+  if (row.outcome === "succeeded") return "success"
+  if (row.outcome === "failed") return "error"
+  return "default"
+}
+
 /** The single sidebar line for a live subagent: `agent · tool · time`. */
 export function sidebarLine(row: Pick<AgentRow, "agent" | "currentTool" | "elapsedMs">): string {
   return `${row.agent} · ${row.currentTool ?? "thinking"} · ${formatDuration(row.elapsedMs)}`
