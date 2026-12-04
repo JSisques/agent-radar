@@ -10,7 +10,7 @@ opencode plugin add opencode-agent-radar@latest
 
 - **Sidebar**: one line per running subagent: `agent · tool · time`.
 - **Footer**: `Subagents: N running` in the home and prompt footers, hidden when none is running.
-- **Detail**: click the **Agent Radar** title or run `/agent-radar` to see every subagent of the session, finished ones and nested subagents included.
+- **Detail**: click the **Agent Radar** title or run `/agent-radar` to see every subagent of the session, finished ones and nested subagents included, with whether each one succeeded (`✓`), failed (`✗`) or was interrupted (`○`).
 
 Full documentation, metric definitions and design decisions: <https://github.com/JSisques/agent-radar>
 

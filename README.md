@@ -77,6 +77,7 @@ Existing usage plugins such as [`opencode-token-usage`](https://github.com/chenl
 - **Live sidebar.** A compact, collapsible panel lists only the subagents that are running: `agent · tool · time`.
 - **Footer summary.** `Subagents: N running` in the home and prompt footers counts running subagents at any depth, so activity stays visible with the sidebar closed. Hidden when none is running.
 - **Full detail on demand.** Click the panel title or run `/agent-radar` to open a centered dialog with a session summary, the subagents **in progress** and the **history** of finished ones.
+- **Outcome of finished subagents.** Each row in the detail dialog shows whether the subagent is running (`●`), succeeded (`✓`), failed (`✗`) or was interrupted (`○`), and History lists failures first.
 - **Model per subagent.** The detail dialog shows the model each subagent used, and every model it switched to.
 - **Session summary.** Number of subagents, wall time vs agent time with the resulting parallelism, and total tokens and cost.
 - **Nested subagents.** Subagents launched by subagents are hidden from the sidebar and shown, indented, in the detail dialog.
@@ -109,31 +110,35 @@ Shown in the muted text colour and hidden when no subagent is running. On the ho
 ```text
 Agent Radar                                              esc
 
-3 agents · 1 running · 2 done
-wall 3m 47s · agent time 3m 47s (1.0×)
-362.5K tok · $0.44
+4 agents · 1 running · 3 done
+wall 3m 47s · agent time 3m 59s (1.1×)
+370.6K tok · $0.45
 
 In progress (1)
 
-worker (qwen3.8-27b) · task · Implement the login fix
+● worker (qwen3.8-27b) · task · Implement the login fix
 3m 5s · ctx 61% · 310.2K tok · $0.40 (incl. 1 sub)
-  explore (gpt-oss-20b) · done · Find callers of validateToken
+  ✓ explore (gpt-oss-20b) · done · Find callers of validateToken
   2m 0s · ctx 22% · 140.0K tok · $0.30
 
-History (1)
+History (2)
 
-explore (qwen3.8-27b → gpt-oss-20b) · done · Map the auth module
+✗ explore (gpt-oss-20b) · done · Read the session store
+12s · ctx 9% · 8.1K tok · $0.01
+✓ explore (qwen3.8-27b → gpt-oss-20b) · done · Map the auth module
 42s · ctx 18% · 52.3K tok · $0.04
 ```
+
+Each row starts with its state: `●` running, `✓` succeeded, `✗` failed, `○` interrupted or unknown. History lists failed and interrupted subagents first, then the most recently finished.
 
 The summary at the top covers every subagent of the session:
 
 | Value | Meaning |
 | --- | --- |
-| `3 agents · 1 running · 2 done` | Subagent launches at any depth |
+| `4 agents · 1 running · 3 done` | Subagent launches at any depth |
 | `wall` | How long at least one subagent was running: the time you spent waiting |
 | `agent time` | Sum of each subagent's own time: the amount of work, like person-hours |
-| `(1.0×)` | Parallelism, `agent time ÷ wall`. `2.0×` means two subagents worked side by side on average |
+| `(1.1×)` | Parallelism, `agent time ÷ wall`. `2.0×` means two subagents worked side by side on average |
 | tokens · cost | Totals for every subagent, the main session excluded |
 
 ## Installation
@@ -191,6 +196,7 @@ A **row** is one subagent launch, which means one child session. Every metric ha
 | --- | --- | --- | --- |
 | Agent | own | The agent name of the session (`explore`, `worker`, …) | `agent` |
 | Models | own | Model ids used by the session, in order of first use (`a → b` if it switched); the last one is the current model | hidden |
+| Outcome | own | `SessionInfo.outcome` of an idle session: `succeeded`, `failed` or `interrupted` | `○` |
 | Current tool | own | Last tool part in `running` or `streaming` state in the latest assistant message | `thinking` |
 | Elapsed time | own | Running: now − created. Finished: idle time − created | — |
 | Context % | own | Tokens of the latest model call ÷ the model's context limit | `—` |
@@ -414,7 +420,6 @@ pnpm docs:dev
 - [ ] Verify inside a live OpenCode 2 host and record the tested versions.
 - [ ] Narrow-sidebar handling: truncate long agent and tool names.
 - [ ] Highlight subagents that are waiting for a permission or a form.
-- [ ] Optional status of finished subagents (succeeded, failed, interrupted) in the detail dialog.
 
 ## Contributing
 

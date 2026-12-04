@@ -9,6 +9,8 @@ import {
   formatParallelism,
   formatPercent,
   formatTokens,
+  outcomeIcon,
+  outcomeTone,
   sessionRoute,
   sidebarLine,
   type AgentRow,
@@ -50,6 +52,12 @@ export default Plugin.define({
 
     const muted = () => context.theme.text.muted
     const base = () => context.theme.text.base
+    // Feedback colours may be missing from older themes; fall back to the default text colour.
+    const toneColor = (row: AgentRow) => {
+      const tone = outcomeTone(row)
+      if (tone === "default") return base()
+      return context.theme.text.feedback?.[tone] ?? base()
+    }
 
     const openSession = (row: AgentRow) => context.ui.router.navigate(sessionRoute(row))
 
@@ -64,7 +72,7 @@ export default Plugin.define({
         {/* Only the row's own lines are clickable, so clicking a nested row never also opens its parent. */}
         <box flexDirection="column" onMouseUp={() => openSessionFromDialog(props.row)}>
           <text fg={base()}>
-            {props.row.agent}
+            <span style={{ fg: toneColor(props.row) }}>{outcomeIcon(props.row)}</span> {props.row.agent}
             {props.row.models.length > 0 ? ` (${formatModels(props.row.models)})` : ""} ·{" "}
             {props.row.status === "running" ? (props.row.currentTool ?? "thinking") : "done"}
             {props.row.title ? ` · ${props.row.title}` : ""}

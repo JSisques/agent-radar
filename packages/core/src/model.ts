@@ -9,6 +9,9 @@ export interface TokenUsage {
 
 export type SessionStatus = "running" | "idle"
 
+/** How a session's latest run ended, as reported by the host. */
+export type SessionOutcome = "succeeded" | "failed" | "interrupted"
+
 /**
  * Host-agnostic view of one session. Every value is the session's OWN value:
  * aggregation over children happens in `buildMonitor`, never in adapters.
@@ -23,6 +26,8 @@ export interface SessionSnapshot {
   readonly startedAt: number
   /** Epoch ms when the session last went idle; undefined while it has never finished. */
   readonly endedAt?: number
+  /** How the session's latest run ended; undefined when the host did not report it. */
+  readonly outcome?: SessionOutcome
   /** Name of the tool the session is executing right now, if any. */
   readonly currentTool?: string
   /** Distinct models the session has used, in order of first use; the last one is the current model. */
@@ -44,6 +49,8 @@ export interface AgentRow {
   readonly status: SessionStatus
   /** Epoch ms when the session was created. */
   readonly startedAt: number
+  /** Own: how the session's latest run ended; undefined when unknown. */
+  readonly outcome?: SessionOutcome
   /** Own: the tool this session is running now. */
   readonly currentTool?: string
   /** Own: distinct models used, in order of first use; empty when unknown. */
@@ -88,7 +95,10 @@ export interface MonitorSummary {
 export interface MonitorState {
   /** Running direct children of the root session: the sidebar and the "In progress" section. */
   readonly live: readonly AgentRow[]
-  /** Finished direct children of the root session: the "History" section. */
+  /**
+   * Finished direct children of the root session: the "History" section.
+   * Every outcome other than `succeeded` comes first, then the most recent end; ties keep start order.
+   */
   readonly finished: readonly AgentRow[]
   /** Every direct child of the root session, finished or not, with nested descendants. */
   readonly history: readonly AgentRow[]

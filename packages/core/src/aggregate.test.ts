@@ -221,3 +221,40 @@ test("summary of a session without subagents is empty and has no parallelism", (
   assert.equal(state.summary.parallelism, undefined)
   assert.equal(state.summary.costUsd, undefined)
 })
+
+test("rows carry the session outcome, and leave it undefined when the host reports none", () => {
+  const state = buildMonitor("root", [
+    session({ id: "root" }),
+    session({ id: "ok", parentId: "root", outcome: "succeeded" }),
+    session({ id: "unknown", parentId: "root" }),
+  ], 0)
+
+  assert.deepEqual(state.history.map((row) => row.outcome), ["succeeded", undefined])
+})
+
+test("history lists failed, interrupted and unknown outcomes before succeeded ones, then the most recent end first", () => {
+  const state = buildMonitor("root", [
+    session({ id: "root" }),
+    session({ id: "ok-old", parentId: "root", outcome: "succeeded", startedAt: 0, endedAt: 10 }),
+    session({ id: "failed-old", parentId: "root", outcome: "failed", startedAt: 1, endedAt: 20 }),
+    session({ id: "ok-new", parentId: "root", outcome: "succeeded", startedAt: 2, endedAt: 50 }),
+    session({ id: "interrupted-new", parentId: "root", outcome: "interrupted", startedAt: 3, endedAt: 40 }),
+    session({ id: "unknown", parentId: "root", startedAt: 4, endedAt: 30 }),
+    session({ id: "live", parentId: "root", status: "running", startedAt: 5 }),
+  ], 100)
+
+  assert.deepEqual(state.finished.map((row) => row.sessionId), ["interrupted-new", "unknown", "failed-old", "ok-new", "ok-old"])
+  assert.deepEqual(state.history.map((row) => row.sessionId), ["ok-old", "failed-old", "ok-new", "interrupted-new", "unknown", "live"])
+})
+
+test("history rows that end at the same time keep their start order", () => {
+  const state = buildMonitor("root", [
+    session({ id: "root" }),
+    session({ id: "b", parentId: "root", outcome: "failed", startedAt: 5, endedAt: 30 }),
+    session({ id: "a", parentId: "root", outcome: "interrupted", startedAt: 1, endedAt: 30 }),
+    session({ id: "d", parentId: "root", outcome: "succeeded", startedAt: 4, endedAt: 30 }),
+    session({ id: "c", parentId: "root", outcome: "succeeded", startedAt: 2, endedAt: 30 }),
+  ], 100)
+
+  assert.deepEqual(state.finished.map((row) => row.sessionId), ["a", "b", "c", "d"])
+})
