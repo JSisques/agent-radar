@@ -5,13 +5,16 @@ export { footerLine } from "./footer.ts"
 export { sessionRoute, type SessionRoute } from "./navigation.ts"
 export { capHistory, HISTORY_LIMIT, type CappedHistory } from "./history.ts"
 export {
+  cleanText,
   formatCost,
   formatDuration,
   formatModels,
   formatParallelism,
   formatPercent,
   formatTokens,
+  NAME_MAX_LENGTH,
   outcomeIcon,
   outcomeTone,
   sidebarLine,
+  TITLE_MAX_LENGTH,
 } from "./format.ts"

@@ -92,6 +92,24 @@ History (2)
 - Clicking a row, nested rows included, closes the dialog and opens that subagent's own session. Clicking a nested row opens the nested subagent, not its parent.
 - Empty dialog: `No subagents launched in this session yet.`
 
+## Text sanitization
+
+Session titles, agent names and tool names come from the host and from models, so they are cleaned before they are rendered in the sidebar panel and the detail dialog:
+
+- Control characters (`U+0000`–`U+001F` and `U+007F`–`U+009F`) are replaced with spaces. This removes newlines, tabs and the `ESC` that starts ANSI escape sequences, so a title cannot move the cursor, clear the screen or change colours.
+- Leading and trailing whitespace is trimmed.
+- Text longer than its limit is cut and ends in `…`, which counts towards the limit:
+
+  | Text | Maximum length |
+  | --- | --- |
+  | Agent name | 32 characters |
+  | Tool name | 32 characters |
+  | Session title | 80 characters |
+
+  Lengths count Unicode code points, so a character is never split in half.
+- A title that is empty after cleaning is not shown. A tool name that is empty after cleaning shows `thinking`.
+- Model names and numeric fields are not changed.
+
 ## Command
 
 | Trigger | Action |

@@ -1,6 +1,17 @@
 ﻿import { test } from "node:test"
 import assert from "node:assert/strict"
-import { formatCost, formatDuration, formatModels, formatParallelism, formatTokens, outcomeIcon, outcomeTone, sidebarLine } from "./format.ts"
+import {
+  cleanText,
+  formatCost,
+  formatDuration,
+  formatModels,
+  formatParallelism,
+  formatTokens,
+  NAME_MAX_LENGTH,
+  outcomeIcon,
+  outcomeTone,
+  sidebarLine,
+} from "./format.ts"
 import type { SessionOutcome } from "./model.ts"
 
 test("formatDuration uses seconds, then minutes, then hours", () => {
@@ -64,4 +75,41 @@ test("outcomeTone colours succeeded as success, failed as error and everything e
   assert.equal(outcomeTone({ status: "idle", outcome: "interrupted" }), "default")
   assert.equal(outcomeTone({ status: "idle" }), "default")
   assert.equal(outcomeTone({ status: "running", outcome: "failed" }), "default")
+})
+
+test("cleanText replaces control characters with spaces", () => {
+  assert.equal(cleanText("fix\nthe\tbug\x00now", 80), "fix the bug now")
+  assert.equal(cleanText("a\x7fb\x85c\x9fd", 80), "a b c d")
+})
+
+test("cleanText neutralises ANSI escape sequences", () => {
+  const cleaned = cleanText("\x1b[31mred\x1b[0m title", 80)
+  assert.doesNotMatch(cleaned, /[\x00-\x1f\x7f-\x9f]/)
+  assert.equal(cleaned, "[31mred [0m title")
+})
+
+test("cleanText returns an empty string for empty, blank or undefined input", () => {
+  assert.equal(cleanText(undefined, 80), "")
+  assert.equal(cleanText("", 80), "")
+  assert.equal(cleanText("\n\r\x1b", 80), "")
+})
+
+test("cleanText keeps text at the limit and truncates beyond it with an ellipsis", () => {
+  assert.equal(cleanText("abcde", 5), "abcde")
+  assert.equal(cleanText("abcdef", 5), "abcd…")
+  assert.equal(cleanText("abcdef", 5).length, 5)
+})
+
+test("cleanText counts code points, so it never splits a surrogate pair", () => {
+  assert.equal(cleanText("😀😀😀😀😀😀", 3), "😀😀…")
+})
+
+test("sidebarLine sanitizes and truncates the agent and tool names", () => {
+  const long = "x".repeat(NAME_MAX_LENGTH + 10)
+  const line = sidebarLine({ agent: "ex\x1b[2Jplore", currentTool: long, elapsedMs: 1_000 })
+  assert.equal(line, `ex [2Jplore · ${"x".repeat(NAME_MAX_LENGTH - 1)}… · 1s`)
+})
+
+test("sidebarLine says thinking when the tool name is blank after cleaning", () => {
+  assert.equal(sidebarLine({ agent: "worker", currentTool: "\n", elapsedMs: 5_000 }), "worker · thinking · 5s")
 })

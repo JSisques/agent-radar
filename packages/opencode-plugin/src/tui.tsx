@@ -3,6 +3,7 @@ import { createEffect, createMemo, createSignal, For, Show, type Accessor } from
 import {
   buildMonitor,
   capHistory,
+  cleanText,
   footerLine,
   formatCost,
   formatDuration,
@@ -10,10 +11,12 @@ import {
   formatParallelism,
   formatPercent,
   formatTokens,
+  NAME_MAX_LENGTH,
   outcomeIcon,
   outcomeTone,
   sessionRoute,
   sidebarLine,
+  TITLE_MAX_LENGTH,
   type AgentRow,
   type MonitorState,
   type MonitorSummary,
@@ -68,25 +71,29 @@ export default Plugin.define({
       openSession(row)
     }
 
-    const DetailRow = (props: { row: AgentRow; depth: number }) => (
-      <box flexDirection="column" paddingLeft={props.depth * 2}>
-        {/* Only the row's own lines are clickable, so clicking a nested row never also opens its parent. */}
-        <box flexDirection="column" onMouseUp={() => openSessionFromDialog(props.row)}>
-          <text fg={base()}>
-            <span style={{ fg: toneColor(props.row) }}>{outcomeIcon(props.row)}</span> {props.row.agent}
-            {props.row.models.length > 0 ? ` (${formatModels(props.row.models)})` : ""} ·{" "}
-            {props.row.status === "running" ? (props.row.currentTool ?? "thinking") : "done"}
-            {props.row.title ? ` · ${props.row.title}` : ""}
-          </text>
-          <text fg={muted()}>
-            {formatDuration(props.row.elapsedMs)} · ctx {formatPercent(props.row.contextPercent)} · {formatTokens(totalTokens(props.row))} tok ·{" "}
-            {formatCost(props.row.costUsd, props.row.costPartial)}
-            {props.row.descendantCount > 0 ? ` (incl. ${props.row.descendantCount} sub)` : ""}
-          </text>
+    const DetailRow = (props: { row: AgentRow; depth: number }) => {
+      // Titles are model-generated: sanitize them like agent and tool names before rendering.
+      const title = () => cleanText(props.row.title, TITLE_MAX_LENGTH)
+      return (
+        <box flexDirection="column" paddingLeft={props.depth * 2}>
+          {/* Only the row's own lines are clickable, so clicking a nested row never also opens its parent. */}
+          <box flexDirection="column" onMouseUp={() => openSessionFromDialog(props.row)}>
+            <text fg={base()}>
+              <span style={{ fg: toneColor(props.row) }}>{outcomeIcon(props.row)}</span> {cleanText(props.row.agent, NAME_MAX_LENGTH)}
+              {props.row.models.length > 0 ? ` (${formatModels(props.row.models)})` : ""} ·{" "}
+              {props.row.status === "running" ? cleanText(props.row.currentTool, NAME_MAX_LENGTH) || "thinking" : "done"}
+              {title() ? ` · ${title()}` : ""}
+            </text>
+            <text fg={muted()}>
+              {formatDuration(props.row.elapsedMs)} · ctx {formatPercent(props.row.contextPercent)} · {formatTokens(totalTokens(props.row))} tok ·{" "}
+              {formatCost(props.row.costUsd, props.row.costPartial)}
+              {props.row.descendantCount > 0 ? ` (incl. ${props.row.descendantCount} sub)` : ""}
+            </text>
+          </box>
+          <For each={props.row.children}>{(child) => <DetailRow row={child} depth={props.depth + 1} />}</For>
         </box>
-        <For each={props.row.children}>{(child) => <DetailRow row={child} depth={props.depth + 1} />}</For>
-      </box>
-    )
+      )
+    }
 
     const Summary = (props: { summary: MonitorSummary }) => (
       <box flexDirection="column">
