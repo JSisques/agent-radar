@@ -54,7 +54,29 @@ export function outcomeTone(row: OutcomeView): "success" | "error" | "default" {
   return "default"
 }
 
+/** Maximum rendered length, in code points, of an agent or tool name. */
+export const NAME_MAX_LENGTH = 32
+
+/** Maximum rendered length, in code points, of a session title. */
+export const TITLE_MAX_LENGTH = 80
+
+// C0 controls (which include ESC, so ANSI sequences lose their introducer), DEL and C1 controls.
+const CONTROL_CHARACTERS = /[\x00-\x1f\x7f-\x9f]/g
+
+/**
+ * Makes untrusted text safe to render: control characters become spaces, surrounding
+ * whitespace is trimmed, and text longer than `max` code points ends in `…`.
+ * Returns an empty string for undefined or blank input.
+ */
+export function cleanText(value: string | undefined, max: number): string {
+  if (!value) return ""
+  const chars = Array.from(value.replace(CONTROL_CHARACTERS, " ").trim())
+  if (chars.length <= max) return chars.join("")
+  return `${chars.slice(0, Math.max(0, max - 1)).join("")}…`
+}
+
 /** The single sidebar line for a live subagent: `agent · tool · time`. */
 export function sidebarLine(row: Pick<AgentRow, "agent" | "currentTool" | "elapsedMs">): string {
-  return `${row.agent} · ${row.currentTool ?? "thinking"} · ${formatDuration(row.elapsedMs)}`
+  const tool = cleanText(row.currentTool, NAME_MAX_LENGTH) || "thinking"
+  return `${cleanText(row.agent, NAME_MAX_LENGTH)} · ${tool} · ${formatDuration(row.elapsedMs)}`
 }

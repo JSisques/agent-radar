@@ -418,7 +418,6 @@ pnpm docs:dev
 ## Roadmap
 
 - [ ] Verify inside a live OpenCode 2 host and record the tested versions.
-- [ ] Narrow-sidebar handling: truncate long agent and tool names.
 - [ ] Highlight subagents that are waiting for a permission or a form.
 
 ## Contributing
